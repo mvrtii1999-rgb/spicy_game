@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Party Cards 18+</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #1a001f, #000);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+}
+
+h1 {
+    font-size: 28px;
+    color: gold;
+    margin-bottom: 10px;
+    text-shadow: 0 0 10px rgba(255,215,0,0.4);
+}
+
+#counter {
+    position: absolute;
+    top: 20px;
+    font-size: 14px;
+    color: gold;
+    opacity: 0.8;
+}
+
+.card {
+    width: 320px;
+    height: 420px;
+    background: linear-gradient(145deg, #111, #222);
+    border: 2px solid gold;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    font-size: 18px;
+    transition: transform 0.6s;
+    position: relative;
+}
+
+.card.flip {
+    transform: rotateY(180deg);
+}
+
+.card.flash {
+    animation: flash 0.4s ease;
+}
+
+@keyframes flash {
+    0% { box-shadow: 0 0 10px gold; }
+    50% { box-shadow: 0 0 40px gold; }
+    100% { box-shadow: 0 0 10px gold; }
+}
+
+button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    font-size: 16px;
+    background: gold;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div id="counter">Pozostałe karty: 0</div>
+
+<h1>🎴 Party Cards 18+</h1>
+
+<div class="card" id="card">
+    <div id="text">Kliknij „Losuj kartę” 🎲</div>
+</div>
+
+<button onclick="drawCard()">Losuj kartę</button>
+
+<script>
+
+const questions = [
+"Co pierwsze zauważasz w atrakcyjnej osobie?",
+"Kto zrobił na Tobie najlepsze wrażenie?",
+"Czy wierzysz w chemię od pierwszego spotkania?",
+"Jaki typ osoby Cię najbardziej przyciąga?",
+"Co jest dla Ciebie najważniejsze w relacji?",
+"Kto z grupy ma najlepszą energię?",
+"Najbardziej niezręczna randka?",
+"Czy łatwo się zakochujesz?",
+"Co Cię najbardziej krępuje w flirtowaniu?",
+"Największy red flag?"
+];
+
+const dares = [
+"Powiedz komuś szczery komplement.",
+"Utrzymaj kontakt wzrokowy z kimś 20 sekund.",
+"Zrób flirtujący uśmiech 😏",
+"Opowiedz żenującą historię.",
+"Zmień miejsce z kimś.",
+"Udawaj, że jesteś na randce.",
+"Zadzwoń do kogoś i powiedz 'hej, myślałem/am o Tobie'.",
+"Powiedz kto Ci się podoba (na luzie).",
+"Zrób mini flirt do wybranej osoby.",
+"Powiedz coś bardzo miłego każdemu."
+];
+
+let used = [];
+let deck = [];
+
+function buildDeck() {
+    deck = [
+        ...questions.map(q => ({type:"question", text:q})),
+        ...dares.map(d => ({type:"dare", text:d}))
+    ];
+}
+
+buildDeck();
+updateCounter();
+
+function updateCounter() {
+    document.getElementById("counter").innerText =
+        "Pozostałe karty: " + (deck.length - used.length);
+}
+
+function drawCard() {
+    const card = document.getElementById("card");
+    const text = document.getElementById("text");
+
+    if (used.length >= deck.length) {
+        used = [];
+        buildDeck();
+        text.innerHTML = "🔄 Nowa talia!";
+        updateCounter();
+        return;
+    }
+
+    let index;
+
+    do {
+        index = Math.floor(Math.random() * deck.length);
+    } while (used.includes(index));
+
+    used.push(index);
+    let result = deck[index];
+
+    card.classList.remove("flip", "flash");
+
+    setTimeout(() => {
+        text.innerHTML =
+            result.type === "question"
+            ? "❓ PYTANIE:<br><br>" + result.text
+            : "🎯 WYZWANIE:<br><br>" + result.text;
+
+        card.classList.add("flip", "flash");
+        updateCounter();
+    }, 150);
+}
+
+</script>
+
+</body>
+</html>
